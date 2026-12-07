@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест по физкультуре, 10-11 классы</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#f3f4f6;color:#111;margin:0;padding:16px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 12px}
+  .bar{height:6px;background:#e5e7eb;border-radius:3px;margin-bottom:16px}
+  .bar div{height:100%;background:#2563eb;border-radius:3px;width:0;transition:width .2s}
+  .card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .num{font-size:13px;color:#6b7280;margin-bottom:6px}
+  .q{font-size:17px;font-weight:600;margin-bottom:14px}
+  .opt{display:block;width:100%;text-align:left;font-size:15px;padding:12px;margin-bottom:8px;border:2px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:#2563eb}
+  .opt.ok{border-color:#16a34a;background:#dcfce7}
+  .opt.bad{border-color:#dc2626;background:#fee2e2}
+  .opt:disabled{cursor:default}
+  .next{margin-top:8px;padding:12px 20px;font-size:15px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;display:none}
+  .res{text-align:center}
+  .res .score{font-size:40px;font-weight:700;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Тест по физкультуре, 10-11 классы</h1>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="card" id="card"></div>
+</div>
+<script>
+const T=[
+["Сколько игроков одной команды одновременно на площадке в волейболе?",["5","6","7","11"],1],
+["Сколько игроков одной команды одновременно на площадке в баскетболе?",["5","6","7","9"],0],
+["Какой пульс в покое считается нормой для здорового взрослого человека (уд/мин)?",["30-40","100-120","60-80","140-160"],2],
+["В каком городе прошли первые современные Олимпийские игры (1896)?",["Париж","Афины","Лондон","Рим"],1],
+["Кто основал современное олимпийское движение?",["Аристотель","Александр Македонский","Платон","Пьер де Кубертен"],3],
+["Сколько колец на олимпийской эмблеме?",["5","4","6","7"],0],
+["Какова дистанция марафона?",["21 км","30 км","42 км 195 м","50 км"],2],
+["Как расшифровывается ГТО?",["Горизонт тела организма","Готов к труду и обороне","Гимнастика, туризм, обучение","Гармония тела и ума"],1],
+["Какова основная цель разминки?",["Утомить организм","Набрать вес","Заменить основную часть занятия","Подготовить организм к нагрузке и снизить риск травм"],3],
+["Какое физическое качество развивает длительный бег в умеренном темпе?",["Выносливость","Максимальную силу","Гибкость","Ловкость"],0],
+["Какое упражнение развивает гибкость?",["Подтягивание на перекладине","Прыжки через скакалку","Наклон вперёд из положения сидя","Жим лёжа"],2],
+["Что делать при растяжении связок в первые минуты после травмы?",["Приложить грелку и продолжать нагрузку","Приложить холод, обеспечить покой, наложить фиксирующую повязку","Энергично растирать сустав","Попытаться вправить сустав"],1],
+["Какова частота компрессий при сердечно-лёгочной реанимации (в минуту)?",["30-40","60-80","140-160","100-120"],3],
+["По какой формуле приблизительно рассчитывают максимальную ЧСС?",["180 − возраст","200 + возраст","220 − возраст","100 + возраст"],2],
+["Из чего состоит игра в баскетбол по правилам ФИБА?",["4 периода по 10 минут","2 тайма по 45 минут","3 периода по 20 минут","5 периодов по 8 минут"],0]
+];
+const L="АБВГ";
+let i=0,score=0;
+const card=document.getElementById("card"),bar=document.getElementById("bar");
+function show(){
+  bar.style.width=(i/T.length*100)+"%";
+  const [q,o,c]=T[i];
+  card.innerHTML='<div class="num">Вопрос '+(i+1)+' из '+T.length+'</div><div class="q"></div><div id="opts"></div><button class="next" id="next"></button>';
+  card.querySelector(".q").textContent=q;
+  const box=document.getElementById("opts");
+  o.forEach((t,k)=>{
+    const b=document.createElement("button");
+    b.className="opt";b.textContent=L[k]+") "+t;
+    b.onclick=()=>pick(k,c);
+    box.appendChild(b);
+  });
+}
+function pick(k,c){
+  const bs=document.querySelectorAll(".opt");
+  bs.forEach(b=>b.disabled=true);
+  bs[c].classList.add("ok");
+  if(k===c)score++;else bs[k].classList.add("bad");
+  const n=document.getElementById("next");
+  n.textContent=i===T.length-1?"Результат":"Дальше";
+  n.style.display="inline-block";
+  n.onclick=()=>{i++;i<T.length?show():end()};
+}
+function end(){
+  bar.style.width="100%";
+  const p=score/T.length;
+  const g=p>=.85?"Оценка 5":p>=.65?"Оценка 4":p>=.5?"Оценка 3":"Оценка 2";
+  card.innerHTML='<div class="res"><div class="num">Готово</div><div class="score">'+score+' / '+T.length+'</div><div>'+g+'</div><button class="next" style="display:inline-block" onclick="i=0;score=0;show()">Пройти заново</button></div>';
+}
+show();
+</script>
+</body>
+</html>
